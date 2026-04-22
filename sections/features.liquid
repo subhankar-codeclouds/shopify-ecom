@@ -1,0 +1,69 @@
+<div class="container-fluid featurs py-5">
+    <div class="container py-5">
+        <div class="row g-4">
+
+            {% for block in section.blocks %}
+            <div class="col-md-6 col-lg-3">
+
+                <div class="featurs-item text-center rounded bg-light p-4">
+
+                    <div class="featurs-icon btn-square rounded-circle bg-secondary mb-5 mx-auto">
+                        <i class="{{ block.settings.icon }} fa-3x text-white"></i>
+                    </div>
+
+                    <div class="featurs-content text-center">
+                        <h5>{{ block.settings.title }}</h5>
+                        <p class="mb-0">{{ block.settings.text }}</p>
+                    </div>
+
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</div>
+
+{% schema %}
+{
+  "name": "Features Section",
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Icon Class (FontAwesome)",
+          "default": "fas fa-car-side"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Free Shipping"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Description",
+          "default": "Free on order over $300"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Features Section",
+      "blocks": [
+        { "type": "feature" },
+        { "type": "feature" },
+        { "type": "feature" },
+        { "type": "feature" }
+      ]
+    }
+  ]
+}
+{% endschema %}

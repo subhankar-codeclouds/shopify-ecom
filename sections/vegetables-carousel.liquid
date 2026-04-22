@@ -1,0 +1,72 @@
+<div class="container-fluid vesitable py-5">
+  <div class="container py-5">
+    <h1>{{ section.settings.heading }}</h1>
+
+    <div class="owl-carousel vegetable-carousel">
+
+      {% for block in section.blocks %}
+        <div class="border border-primary rounded position-relative vesitable-item">
+
+          <div class="vesitable-img">
+            {% if block.settings.image %}
+              {{ block.settings.image | image_url: width: 500 | image_tag: class: 'img-fluid w-100 rounded-top' }}
+            {% endif %}
+          </div>
+
+          <div class="text-white bg-primary px-3 py-1 rounded position-absolute" style="top:10px;right:10px;">
+            {{ block.settings.tag }}
+          </div>
+
+          <div class="p-4">
+            <h4>{{ block.settings.title }}</h4>
+            <p>{{ block.settings.description }}</p>
+
+            <div class="d-flex justify-content-between">
+              <p class="text-dark fs-5 fw-bold mb-0">
+                {{ block.settings.price }}
+              </p>
+              <a href="{{ block.settings.link }}" class="btn border border-secondary rounded-pill px-3 text-primary">
+                Add to cart
+              </a>
+            </div>
+
+          </div>
+
+        </div>
+      {% endfor %}
+
+    </div>
+
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Vegetables Carousel",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Fresh Organic Vegetables"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Vegetable",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "tag", "label": "Tag", "default": "Vegetable" },
+        { "type": "text", "id": "title", "label": "Title" },
+        { "type": "textarea", "id": "description", "label": "Description" },
+        { "type": "text", "id": "price", "label": "Price" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Vegetables Carousel" }
+  ]
+}
+{% endschema %}

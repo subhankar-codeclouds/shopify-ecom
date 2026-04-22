@@ -1,0 +1,45 @@
+<div class="col-md-6 col-lg-4 col-xl-3">
+  <div class="rounded position-relative fruite-item">
+    <!-- Image -->
+    <div class="fruite-img">
+      {% if product.featured_image %}
+        {{
+          product.featured_image
+          | image_url: width: 500
+          | image_tag: class: 'img-fluid w-100 rounded-top', alt: product.title
+        }}
+      {% endif %}
+    </div>
+
+    <!-- Label -->
+    <div
+      class="text-white bg-secondary px-3 py-1 rounded position-absolute"
+      style="top: 10px; left: 10px;"
+    >
+      {{ product.type }}
+    </div>
+
+    <!-- Content -->
+    <div class="p-4 border border-secondary border-top-0 rounded-bottom">
+      <h4>{{ product.title }}</h4>
+
+      <p>
+        {{ product.description | strip_html | truncate: 80 }}
+      </p>
+
+      <div class="d-flex justify-content-between flex-lg-wrap">
+        <p class="text-dark fs-5 fw-bold mb-0">
+          {{ product.price | money }}
+        </p>
+
+        <a
+          href="{{ product.url }}"
+          class="btn border border-secondary rounded-pill px-3 text-primary"
+        >
+          <i class="fa fa-shopping-bag me-2 text-primary"></i>
+          View Product
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

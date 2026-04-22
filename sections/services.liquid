@@ -1,0 +1,49 @@
+<div class="container-fluid service py-5">
+  <div class="container py-5">
+    <div class="row g-4 justify-content-center">
+
+      {% for block in section.blocks %}
+        <div class="col-md-6 col-lg-4">
+          <a href="{{ block.settings.link }}">
+            <div class="service-item rounded border">
+
+              {% if block.settings.image %}
+                {{ block.settings.image | image_url: width: 600 | image_tag: class: 'img-fluid rounded-top w-100' }}
+              {% endif %}
+
+              <div class="px-4 rounded-bottom">
+                <div class="service-content text-center p-4 rounded">
+                  <h5>{{ block.settings.title }}</h5>
+                  <h3>{{ block.settings.subtitle }}</h3>
+                </div>
+              </div>
+
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Services",
+  "blocks": [
+    {
+      "type": "service",
+      "name": "Service Item",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "title", "label": "Title" },
+        { "type": "text", "id": "subtitle", "label": "Subtitle" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Services" }
+  ]
+}
+{% endschema %}

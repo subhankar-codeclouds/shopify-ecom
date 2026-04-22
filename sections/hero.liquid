@@ -1,0 +1,134 @@
+<div class="container-fluid py-5 mb-5 hero-header">
+    <div class="container py-5">
+        <div class="row g-5 align-items-center">
+
+            <!-- LEFT CONTENT -->
+            <div class="col-md-12 col-lg-7">
+                <h4 class="mb-3 text-secondary">
+                    {{ section.settings.subtitle }}
+                </h4>
+
+                <h1 class="mb-5 display-3 text-primary">
+                    {{ section.settings.title }}
+                </h1>
+
+                <div class="position-relative mx-auto">
+                    <input 
+                        class="form-control border-2 border-secondary w-75 py-3 px-4 rounded-pill" 
+                        type="text" 
+                        placeholder="{{ section.settings.placeholder }}"
+                    >
+
+                    <button 
+                        type="button"
+                        class="btn btn-primary border-2 border-secondary py-3 px-4 position-absolute rounded-pill text-white h-100"
+                        style="top: 0; right: 25%;">
+                        {{ section.settings.button_text }}
+                    </button>
+                </div>
+            </div>
+
+            <!-- RIGHT CAROUSEL -->
+            <div class="col-md-12 col-lg-5">
+                <div id="carouselId" class="carousel slide position-relative" data-bs-ride="carousel">
+
+                    <div class="carousel-inner">
+
+                        {% for block in section.blocks %}
+                        <div class="carousel-item {% if forloop.first %}active{% endif %} rounded">
+
+                            {% if block.settings.image != blank %}
+                               {{ block.settings.image | image_url: width: 800 | image_tag: class: 'img-fluid w-100 h-100 rounded', alt: 'slide' 
+                                  }}
+                            {% endif %}
+
+                            {% if block.settings.button_label != blank %}
+                                <a href="{{ block.settings.button_link }}" class="btn px-4 py-2 text-white rounded">
+                                    {{ block.settings.button_label }}
+                                </a>
+                            {% endif %}
+
+                        </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselId" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+
+                    <button class="carousel-control-next" type="button" data-bs-target="#carouselId" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% schema %}
+{
+  "name": "Hero Section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "100% Organic Foods"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Main Title",
+      "default": "Organic Veggies & Fruits Foods"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Search Placeholder",
+      "default": "Search"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Submit Now"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slider Item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Slide Image"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button Text",
+          "default": "Fruits"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero Section",
+      "blocks": [
+        { "type": "slide" },
+        { "type": "slide" }
+      ]
+    }
+  ]
+}
+{% endschema %}
