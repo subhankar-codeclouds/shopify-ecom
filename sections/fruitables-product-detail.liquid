@@ -1,0 +1,335 @@
+{% liquid
+  assign current_product = product
+  assign current_variant = current_product.selected_or_first_available_variant
+  assign related_collection = section.settings.related_collection
+
+  if related_collection == blank and current_product.collections.size > 0
+    assign related_collection = current_product.collections.first
+  endif
+%}
+
+<div class="container-fluid py-5 mt-5 fruite">
+  <div class="container py-5">
+    <div class="row g-4 mb-5">
+      <div class="col-lg-8 col-xl-9">
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="border rounded">
+              {% if current_variant.featured_image %}
+                {{
+                  current_variant.featured_image
+                  | image_url: width: 900
+                  | image_tag: class: 'img-fluid rounded w-100', alt: current_product.title
+                }}
+              {% elsif current_product.featured_image %}
+                {{
+                  current_product.featured_image
+                  | image_url: width: 900
+                  | image_tag: class: 'img-fluid rounded w-100', alt: current_product.title
+                }}
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <h4 class="fw-bold mb-3">{{ current_product.title }}</h4>
+
+            {% if current_product.type != blank %}
+              <p class="mb-3">Category: {{ current_product.type }}</p>
+            {% endif %}
+
+            <h5 class="fw-bold mb-3">
+              {{ current_variant.price | money }}
+              {% if current_variant.compare_at_price > current_variant.price %}
+                <span class="text-danger text-decoration-line-through ms-2">{{ current_variant.compare_at_price | money }}</span>
+              {% endif %}
+            </h5>
+
+            <div class="d-flex mb-4">
+              {% for i in (1..5) %}
+                <i class="fa fa-star{% if i <= 4 %} text-secondary{% endif %}"></i>
+              {% endfor %}
+            </div>
+
+            <div class="mb-4 text-dark">
+              {{ current_product.description | strip_html | truncatewords: 35 }}
+            </div>
+
+            {% form 'product', current_product %}
+              {% unless current_product.has_only_default_variant %}
+                <div class="mb-4">
+                  <label class="form-label fw-bold" for="variant-select-{{ section.id }}">Options</label>
+                  <select
+                    id="variant-select-{{ section.id }}"
+                    name="id"
+                    class="form-select border-secondary"
+                  >
+                    {% for variant in current_product.variants %}
+                      <option
+                        value="{{ variant.id }}"
+                        {% if variant.id == current_variant.id %}selected{% endif %}
+                        {% unless variant.available %}disabled{% endunless %}
+                      >
+                        {{ variant.title }}{% unless variant.available %} - Sold out{% endunless %}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+              {% else %}
+                <input type="hidden" name="id" value="{{ current_variant.id }}">
+              {% endunless %}
+
+              <div class="input-group quantity mb-5" style="width: 140px;">
+                <button class="btn btn-sm btn-minus rounded-circle bg-light border" type="button">
+                  <i class="fa fa-minus"></i>
+                </button>
+                <input
+                  class="form-control form-control-sm text-center border-0"
+                  min="1"
+                  name="quantity"
+                  type="number"
+                  value="1"
+                >
+                <button class="btn btn-sm btn-plus rounded-circle bg-light border" type="button">
+                  <i class="fa fa-plus"></i>
+                </button>
+              </div>
+
+              <button
+                type="submit"
+                name="add"
+                class="btn border border-secondary rounded-pill px-4 py-2 mb-4 text-primary"
+                {% unless current_variant.available %}disabled{% endunless %}
+              >
+                <i class="fa fa-shopping-bag me-2 text-primary"></i>
+                {% if current_variant.available %}Add to cart{% else %}Sold out{% endif %}
+              </button>
+            {% endform %}
+          </div>
+
+          <div class="col-lg-12">
+            <nav>
+              <div class="nav nav-tabs mb-3">
+                <button
+                  class="nav-link active border-white border-bottom-0"
+                  type="button"
+                  data-bs-toggle="tab"
+                  data-bs-target="#fruitables-description-{{ section.id }}"
+                >
+                  Description
+                </button>
+                <button
+                  class="nav-link border-white border-bottom-0"
+                  type="button"
+                  data-bs-toggle="tab"
+                  data-bs-target="#fruitables-additional-{{ section.id }}"
+                >
+                  Additional Info
+                </button>
+              </div>
+            </nav>
+
+            <div class="tab-content mb-5">
+              <div class="tab-pane active" id="fruitables-description-{{ section.id }}">
+                <div class="text-dark rte">
+                  {{ current_product.description }}
+                </div>
+              </div>
+
+              <div class="tab-pane" id="fruitables-additional-{{ section.id }}">
+                <div class="px-2">
+                  <div class="row g-4">
+                    <div class="col-12 col-md-8">
+                      <div class="row bg-light align-items-center py-2">
+                        <div class="col-6">
+                          <p class="mb-0">Availability</p>
+                        </div>
+                        <div class="col-6">
+                          <p class="mb-0">{% if current_variant.available %}In stock{% else %}Sold out{% endif %}</p>
+                        </div>
+                      </div>
+                      <div class="row align-items-center py-2">
+                        <div class="col-6">
+                          <p class="mb-0">Vendor</p>
+                        </div>
+                        <div class="col-6">
+                          <p class="mb-0">{{ current_product.vendor | default: shop.name }}</p>
+                        </div>
+                      </div>
+                      <div class="row bg-light align-items-center py-2">
+                        <div class="col-6">
+                          <p class="mb-0">Type</p>
+                        </div>
+                        <div class="col-6">
+                          <p class="mb-0">{{ current_product.type | default: 'Product' }}</p>
+                        </div>
+                      </div>
+                      <div class="row align-items-center py-2">
+                        <div class="col-6">
+                          <p class="mb-0">SKU</p>
+                        </div>
+                        <div class="col-6">
+                          <p class="mb-0">{{ current_variant.sku | default: 'Not specified' }}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-xl-3">
+        <div class="row g-4 fruite">
+          <div class="col-lg-12">
+            <div class="input-group w-100 mx-auto d-flex mb-4">
+              <input class="form-control p-3" placeholder="Search products" type="search">
+              <span class="input-group-text p-3"><i class="fa fa-search"></i></span>
+            </div>
+
+            {% if related_collection != blank %}
+              <div class="mb-4">
+                <h4>Categories</h4>
+                <ul class="list-unstyled fruite-categorie">
+                  {% for collection_item in current_product.collections limit: 5 %}
+                    <li>
+                      <div class="d-flex justify-content-between fruite-name">
+                        <a href="{{ collection_item.url }}"><i class="fas fa-apple-alt me-2"></i>{{ collection_item.title }}</a>
+                        <span>({{ collection_item.products_count }})</span>
+                      </div>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+          </div>
+
+          {% if related_collection != blank %}
+            <div class="col-lg-12">
+              <h4 class="mb-4">Featured products</h4>
+              {% for related_product in related_collection.products limit: 5 %}
+                {% if related_product.id != current_product.id %}
+                  <div class="d-flex align-items-center justify-content-start mb-3">
+                    <div class="rounded me-3" style="width: 100px; height: 100px;">
+                      {% if related_product.featured_image %}
+                        {{
+                          related_product.featured_image
+                          | image_url: width: 200
+                          | image_tag: class: 'img-fluid rounded', alt: related_product.title
+                        }}
+                      {% endif %}
+                    </div>
+                    <div>
+                      <a href="{{ related_product.url }}" class="h6 d-block mb-2">{{ related_product.title }}</a>
+                      <div class="d-flex mb-2">
+                        {% for i in (1..5) %}
+                          <i class="fa fa-star{% if i <= 4 %} text-secondary{% endif %}"></i>
+                        {% endfor %}
+                      </div>
+                      <div class="d-flex mb-2">
+                        <h5 class="fw-bold me-2 mb-0">{{ related_product.price | money }}</h5>
+                        {% if related_product.compare_at_price > related_product.price %}
+                          <h5 class="text-danger text-decoration-line-through mb-0">{{ related_product.compare_at_price | money }}</h5>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                {% endif %}
+              {% endfor %}
+
+              <div class="d-flex justify-content-center my-4">
+                <a href="{{ related_collection.url }}" class="btn border border-secondary px-4 py-3 rounded-pill text-primary w-100">View More</a>
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="col-lg-12">
+            <div class="position-relative">
+              {% if section.settings.sidebar_image != blank %}
+                {{
+                  section.settings.sidebar_image
+                  | image_url: width: 700
+                  | image_tag: class: 'img-fluid w-100 rounded', alt: section.settings.sidebar_heading
+                }}
+              {% else %}
+                {{ 'banner-fruits.jpg' | asset_url | image_tag: class: 'img-fluid w-100 rounded', alt: section.settings.sidebar_heading }}
+              {% endif %}
+              {% if section.settings.sidebar_heading != blank %}
+                <div class="position-absolute" style="top: 50%; right: 10px; transform: translateY(-50%);">
+                  <h3 class="text-secondary fw-bold">{{ section.settings.sidebar_heading }}</h3>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if related_collection != blank %}
+      <h1 class="fw-bold mb-0">Related products</h1>
+      <div class="vesitable">
+        <div class="owl-carousel vegetable-carousel">
+          {% for related_product in related_collection.products limit: 8 %}
+            {% if related_product.id != current_product.id %}
+              <div class="border border-primary rounded position-relative vesitable-item">
+                <div class="vesitable-img">
+                  {% if related_product.featured_image %}
+                    {{
+                      related_product.featured_image
+                      | image_url: width: 500
+                      | image_tag: class: 'img-fluid w-100 rounded-top', alt: related_product.title
+                    }}
+                  {% endif %}
+                </div>
+                <div class="text-white bg-primary px-3 py-1 rounded position-absolute" style="top: 10px; right: 10px;">
+                  {{ related_product.type | default: 'Product' }}
+                </div>
+                <div class="p-4 pb-0 rounded-bottom">
+                  <h4>{{ related_product.title }}</h4>
+                  <p>{{ related_product.description | strip_html | truncate: 90 }}</p>
+                  <div class="d-flex justify-content-between flex-lg-wrap">
+                    <p class="text-dark fs-5 fw-bold">{{ related_product.price | money }}</p>
+                    <a href="{{ related_product.url }}" class="btn border border-secondary rounded-pill px-3 py-1 mb-4 text-primary">
+                      <i class="fa fa-shopping-bag me-2 text-primary"></i> View Product
+                    </a>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Fruitables Product Detail",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "related_collection",
+      "label": "Related collection"
+    },
+    {
+      "type": "image_picker",
+      "id": "sidebar_image",
+      "label": "Sidebar banner image"
+    },
+    {
+      "type": "text",
+      "id": "sidebar_heading",
+      "label": "Sidebar banner heading",
+      "default": "Fresh Fruits Banner"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Fruitables Product Detail"
+    }
+  ]
+}
+{% endschema %}

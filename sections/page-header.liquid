@@ -1,0 +1,58 @@
+<div
+  class="container-fluid page-header py-5"
+  style="background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url({{ 'cart-page-header-img.jpg' | asset_url }}); background-position: center center; background-repeat: no-repeat; background-size: cover;"
+>
+  <h1 class="text-center text-white display-6">
+    {{ section.settings.title }}
+  </h1>
+
+  <ol class="breadcrumb justify-content-center mb-0">
+    <li class="breadcrumb-item">
+      <a href="{{ routes.root_url }}">Home</a>
+    </li>
+
+    {% if section.settings.parent_label != blank %}
+      <li class="breadcrumb-item">
+        {% if section.settings.parent_link != blank %}
+          <a href="{{ section.settings.parent_link }}">{{ section.settings.parent_label }}</a>
+        {% else %}
+          {{ section.settings.parent_label }}
+        {% endif %}
+      </li>
+    {% endif %}
+
+    <li class="breadcrumb-item active text-white">
+      {{ section.settings.title }}
+    </li>
+  </ol>
+</div>
+
+{% schema %}
+{
+  "name": "Page Header",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Page Title"
+    },
+    {
+      "type": "text",
+      "id": "parent_label",
+      "label": "Parent label",
+      "default": "Pages"
+    },
+    {
+      "type": "url",
+      "id": "parent_link",
+      "label": "Parent link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Page Header"
+    }
+  ]
+}
+{% endschema %}
